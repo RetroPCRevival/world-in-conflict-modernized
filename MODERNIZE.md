@@ -12,14 +12,15 @@ You are helping a player modernize **their own legal, installed** copy of *World
 6. Do not assume the test PC's hardware. Call the optional 2.1 lighting "screen-space ray tracing", never "RTX" or "hardware ray tracing". The standard lighting (`WiCModern_Light`) is horizon-based and is not to be called ray tracing.
 7. No online play with the modified copy, and no Massgate login.
 8. Run no more than three benchmarks in total.
+9. Never overwrite an existing game copy, Documents or save folder, or shortcut. Check first. If the name is taken, even by an earlier run of this project, leave it alone and agree on a new, unused name with the player; use that name in every later step.
 
 **Reference:** GOG Complete Edition, game version 1.0.1.1, `wic.exe` SHA-256 `41017f352cabd5fb3dc2b4457727c6e32678fdbdd89e881b11a8868edba18ebc`, 10,906,680 bytes, 32-bit. Tested on one high-end Windows 11 PC (24-thread processor, high-end NVIDIA card, 3840x2160). This is the **tested build** below.
 
 | Your `wic.exe` | What you may do |
 |---|---|
 | Same SHA-256 | Everything |
-| Different, unprotected 32-bit | Phase 2; the memory flag; CPU fix only with matching symptoms. **Not** the folder rename, `Tune` values, shader IDs or `wic70.sdf` unless you verify each one. Without the folder rename the copy shares saves with the original: tell the player and back up first |
-| Copy-protected or refuses to run when changed | Do not change the executable. Offer the options-file settings only |
+| Any other build | **Stop after Phase 1.** Report what you found and change nothing: no copy, no patch, no options. The scripts can separate the copy's saves from the original's only on the tested build. Go on only if independent save isolation has first been verified for that build: the copy demonstrably reads and writes its own Documents folder, and the original one stays unchanged. Even then use only Phase 2, the memory flag and, with matching symptoms, the CPU fix. **Not** the `Tune` values, shader IDs or `wic70.sdf` |
+| Copy-protected or refuses to run when changed | **Stop after Phase 1.** Change neither the executable nor the options file; the options belong to the original installation |
 
 ## Phase 1 – Look, change nothing
 
@@ -32,7 +33,7 @@ Report in one short table:
 - Existing changes: `dbghelp_old.dll`, `wic_cl_hook.dll`, `dxgi.dll`, `d3d9.dll`, `wic70.sdf`, a compatibility entry for the executable
 - Documents folder (it may be redirected to a cloud folder) and `World in Conflict` inside it, with `Game Options.txt` and `Savegames`
 
-Useful commands: `Get-CimInstance Win32_Processor, Win32_VideoController, Win32_OperatingSystem`, `dxdiag /t <file>`, `Get-FileHash`, `[Environment]::GetFolderPath('MyDocuments')`. `Win32_VideoController.AdapterRAM` is wrong above 4 GB; use dxdiag or the vendor's tool. Delete the dxdiag file afterwards; it contains the computer name.
+Useful commands: `Get-CimInstance Win32_Processor`, `Get-CimInstance Win32_VideoController`, `Get-CimInstance Win32_OperatingSystem` (one class per call), `dxdiag /t <file>`, `Get-FileHash`, `[Environment]::GetFolderPath('MyDocuments')`. `Win32_VideoController.AdapterRAM` is wrong above 4 GB; use dxdiag or the vendor's tool. Delete the dxdiag file afterwards; it contains the computer name.
 
 If the game crashes already, decide which case it is:
 
@@ -47,10 +48,10 @@ These are separate problems. Then show the plan and ask which profile the player
 ## Phase 2 – Preserve
 
 1. Record SHA-256 of every file in the original game folder.
-2. Copy `Documents\World in Conflict` to a dated backup.
-3. Copy the game folder to a new place chosen with the player, for example `<drive>\Games\World in Conflict Modernized`. Call it COPY.
+2. If `Documents\World in Conflict` exists, copy it to a new, dated backup folder. It may be missing if the game has never started; that is not an error.
+3. Copy the game folder to a new place chosen with the player, for example `<drive>\Games\World in Conflict Modernized`. Call it COPY. The folder must not exist yet (rule 9).
 4. In COPY rename `unins000.exe` to `unins000.exe.disabled`: it could remove the real installation.
-5. Keep a log: what, why, evidence, how to undo.
+5. Keep a log, `modernize-log.md`, in a new folder outside COPY: what, why, evidence, how to undo. List every file, folder, shortcut and registry value this project **created**, and the previous content of everything it **replaced**. [ROLLBACK.md](ROLLBACK.md) works from this list.
 
 ## Phase 3 – Make it stable
 
@@ -68,26 +69,31 @@ b4d0995b11d036b4e2d25c90b7da2809189d1c655e93cd563f13c261bc3d8ccd  wic_cl_hook.dl
 The hook loads only if the program's path contains `wic`. That project is also about online play through a replacement service, which this guide neither uses nor has tested. This is the reason for rule 7. With 18 or fewer logical processors, skip this step.
 
 ### 3B. 4 GB address space and own Documents folder
+First check that `Documents\WiC Modernized` does not exist. If it does, choose another name of 17 plain characters or fewer (rule 9).
 ```
 python tools/make_exe.py "<COPY>\wic.exe" "<COPY>\wic_modern.exe" "WiC Modernized"
 ```
-This writes a new executable: Large Address Aware flag set (`0x20` in the PE characteristics) and, on the tested build, the folder name at file offset `0x900d88` replaced. If the player's build is different, leave out the last argument. Then rename the other game executables in COPY (`wic.exe`, `wic_online.exe`, `wic_ds.exe`) to `.disabled`, because they would use the original saves.
+This writes a new executable: Large Address Aware flag set (`0x20` in the PE characteristics) and, on the tested build, the folder name at file offset `0x900d88` replaced. Never leave out the last argument: without it the copy would use the original saves. On any other build the script refuses it: stop there. Then rename the other game executables in COPY (`wic.exe`, `wic_online.exe`, `wic_ds.exe`) to `.disabled`, because they would use the original saves.
 
 4 GB is reached only on 64-bit Windows. It is a limit, not a cure for everything. Background: [Microsoft, 4-gigabyte tuning](https://learn.microsoft.com/en-us/windows/win32/memory/4-gigabyte-tuning). Test result: a map that had crashed before peaked at 2,159 MB, above the old 2,048 MB limit, and closed normally.
 
-Start `wic_modern.exe` once and close it, and confirm that `Documents\WiC Modernized` was created. Then copy `Game Options.txt`, `Player Profile.txt` and `Savegames` into it from the original folder. Only one instance of the game can run at a time.
+Start `wic_modern.exe` once and close it, and confirm that `Documents\WiC Modernized` was created. Then copy `Game Options.txt`, `Player Profile.txt` and `Savegames` into it from the original folder, if they exist there. This replaces only files the copy has just created. Check that the original folder is unchanged. Only one instance of the game can run at a time.
 
 ### 3C. Windows settings
 - Black screen: Alt+Enter, or `myFullscreenFlag 0` (borderless window) in `Game Options.txt`. The tested setup uses `0`.
-- Used on the test PC, for this one executable and this user only (its separate effect was not measured):
+- Optional; used on the test PC, for this one executable and this user only (its separate effect was not measured). It records the previous state first. Put the printed line in the log; rollback needs it:
 ```powershell
 $k='HKCU:\Software\Microsoft\Windows NT\CurrentVersion\AppCompatFlags\Layers'
-if(-not(Test-Path $k)){New-Item $k|Out-Null}
-New-ItemProperty $k -Name "<COPY>\wic_modern.exe" -Value 'DISABLEDWM HIGHDPIAWARE' -Force
+$n='<COPY>\wic_modern.exe'
+$keyExisted=Test-Path $k
+$old=if($keyExisted){(Get-Item $k).GetValue($n,$null)}
+"Registry before: keyExisted=$keyExisted; previousValue=$(if($null -eq $old){'NONE'}else{$old})"
+if(-not $keyExisted){New-Item $k|Out-Null}
+New-ItemProperty $k -Name $n -Value 'DISABLEDWM HIGHDPIAWARE' -Force|Out-Null
 ```
 
 ### 3D. Shortcut
-Create a new desktop shortcut, **World in Conflict Modernized**: target `<COPY>\wic_modern.exe`, start in `<COPY>`, arguments `-dx10` for Enhanced and Ultra, none for Classic. `-console` is optional (developer console). The store launcher still starts the old game.
+Create a new desktop shortcut, **World in Conflict Modernized** (if a shortcut with this name exists, use another name): target `<COPY>\wic_modern.exe`, start in `<COPY>`, arguments `-dx10` for Enhanced and Ultra, none for Classic. `-console` is optional (developer console). The store launcher still starts the old game.
 
 **Check before Phase 4:** the copy starts, the menu appears, and `Documents\WiC Modernized` is used.
 
@@ -109,7 +115,13 @@ Create a new desktop shortcut, **World in Conflict Modernized**: target `<COPY>\
 Suggest one, explain it in a sentence, and let the player decide. If unsure, start with Enhanced.
 
 ### 4A. Options
-Edit only the copy's options file:
+For Enhanced and Ultra. Edit only the copy's options file.
+
+Enhanced:
+```
+python tools/set_options.py "<Documents>\WiC Modernized\Game Options.txt" myFSAA=0 myVSyncFlag=0 myPostFXFlag=1 myPostFXSoftShadowsFlag=1 mySpeedTreeLodFactor=2.000000 myAnisotropicFiltering=8 myWidth=<w> myHeight=<h> myFullscreenFlag=0
+```
+Ultra:
 ```
 python tools/set_options.py "<Documents>\WiC Modernized\Game Options.txt" myFSAA=0 myVSyncFlag=0 myPostFXFlag=1 myPostFXSoftShadowsFlag=1 mySpeedTreeLodFactor=3.000000 myAnisotropicFiltering=16 myWidth=<w> myHeight=<h> myFullscreenFlag=0
 ```
@@ -196,30 +208,35 @@ Other problems already solved: dark lines round every edge (the SMAA patch), sun
 1. Offer **60, 90 or 120 FPS**, or higher if the player wants. Suggest one the PC can hold: a steady 60 is better than an uneven 90. Do not go above the screen's refresh rate without a reason.
 2. Set `FPSLimit=` in `[WICMODERN]`. The game's own `myMaxFPS` did not hold: 165 FPS at a limit of 120. Leave global driver settings alone.
 3. For Classic, use `myMaxFPS` first. If a real limiter is needed, `config/ReShade-limiter-only.ini` with the add-on is meant for DirectX 10 (**not tested**); for that also set `myFSAA 0`.
-4. Benchmark, at most three runs. Arguments: `-dx10 -nointro -benchmark benchmark -benchmarkautoexit`. Record frame times with [PresentMon](https://github.com/GameTechDev/PresentMon); ignore loading.
+4. Benchmark, at most three runs. Arguments (leave out `-dx10` for Classic): `-dx10 -nointro -benchmark benchmark -benchmarkautoexit`. Record frame times with [PresentMon](https://github.com/GameTechDev/PresentMon); ignore loading.
 5. If it is too slow, lower in this order: `SLICES 2`/`STEPS 8`; tree factor 2.0, then 1.2; `Tune=` empty; `World=` empty; resolution.
 
 Reference, Ultra at 3840x2160 on the high-end test PC, one run each, not a promise: capped at 120 → average 120, about 1.4 GB address space. The 1% low varied between 82 and 115 from run to run, with single slow frames of up to about 40 ms; the first run after installation also compiles shaders. Uncapped, one run → average 210.
 
 ## Phase 6 – Check
 
+Every profile:
+
 - [ ] The copy starts from its shortcut and closes normally
 - [ ] A campaign mission loads, and a save can be made and loaded
+- [ ] Peak address space of the process stays below about 3.5 GB
+- [ ] SHA-256 of the original game folder is unchanged
+- [ ] Ask the player to play for 30 minutes or more. A benchmark does not prove long-term stability
+
+Enhanced and Ultra only. Classic uses DirectX 9 without ReShade, so it has no `ReShade.log`, no added effects and no shader checks:
+
 - [ ] `ReShade.log` shows no error for `WiCModern_*` or `MartysMods_SMAA`; first engine-value line is 42 set (warnings that DirectX 12 is unsupported are normal)
 - [ ] After loading a map, `ReShade.log` shows `World stage running, 1 effects` and `Final stage running, 3 effects`
 - [ ] End switches the lighting off and on: a visible difference
 - [ ] Interface, smoke, water and dark areas look right in full-size screenshots; no outlines through smoke
-- [ ] Peak address space of the process stays below about 3.5 GB
-- [ ] SHA-256 of the original game folder is unchanged
-- [ ] Ask the player to play for 30 minutes or more. A benchmark does not prove long-term stability
 
 | Problem | Try |
 |---|---|
 | Crash after 1 second | 3A; are the three DLLs beside the executable, and does its path contain `wic`? |
 | Crash right after adding `wic70.sdf` | Remove it |
 | Black picture or shadows after removing `wic70.sdf` | Set `ShadowIds=442dba34,2d33c27f,90c7030a` |
-| No lighting | `-dx10`, `myFSAA 0`, soft shadows on, press End |
-| `World` or `Final stage running` is missing in the log | Add-on and `ReShade.ini` must come from the same version of this repository; same `wic.exe` as the tested build; `-dx10`; a map must be loaded |
+| No lighting (Enhanced, Ultra) | `-dx10`, `myFSAA 0`, soft shadows on, press End |
+| `World` or `Final stage running` is missing in the log (Enhanced, Ultra) | Add-on and `ReShade.ini` must come from the same version of this repository; same `wic.exe` as the tested build; `-dx10`; a map must be loaded |
 | Too strong or too dark | Ctrl+Home, then the effect's sliders |
 
 Finish with a short summary in plain words: what was done, what was skipped and why, which numbers were measured and which are estimates, how to start the game, and how to undo it ([ROLLBACK.md](ROLLBACK.md)).

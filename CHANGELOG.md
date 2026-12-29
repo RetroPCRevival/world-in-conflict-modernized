@@ -8,6 +8,8 @@
 - Corrected the graphics times, which had been measured without the `Final=` stage
 - MIT License for the project's own files, and `THIRD_PARTY.md`
 - `make_shaders.py` and `patch_smaa.py` no longer quote lines of other people's source code. They find the lines in the player's own files; the result is identical
+- Safer instructions: other game versions are only assessed, nothing existing is overwritten, and rollback restores earlier registry values and removes only what this project created
+- Enhanced now has its own options command: tree factor 2.0, 8x filtering
 - Correction: six of the game's shaders are changed, not seven. One is packed unchanged
 
 ## 2.0 – December 2026

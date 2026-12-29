@@ -8,6 +8,18 @@ It makes a **separate copy** of the game. Your original installation stays as it
 
 ![A town square before and after](images/town-square.jpg)
 
+## Watch the videos
+
+**▶ [Original vs. Modernized — Full Benchmark Comparison](https://github.com/RetroPCRevival/world-in-conflict-modernized/releases/download/v2.1.0/World_in_Conflict_Original_vs_Modernized_1080p.mp4)**<br>
+44 seconds | 1080p60 | 166 MB
+
+**▶ [Behind the Scenes — AI-Assisted Graphics Development](https://github.com/RetroPCRevival/world-in-conflict-modernized/releases/download/v2.1.0/World_in_Conflict_Modernized_1080p60_Reddit.mp4)**<br>
+60 seconds | 1080p60 | 209 MB
+
+<sub>The links download the video files. The behind-the-scenes montage was made before the optional screen-space ray tracing was added, so it does not show it.</sub>
+
+---
+
 **[Get the game on GOG](https://www.gog.com/en/game/world_in_conflict_complete_edition)** · **[Quick start](#quick-start)** · **[Undo everything](ROLLBACK.md)** · **[Known limitations](#known-limitations)**
 
 > Independent fan project. Not affiliated with or endorsed by Ubisoft, Massive Entertainment, GOG, Anthropic or any other company. No game files are included; you need your own legal copy.
@@ -57,7 +69,7 @@ These suggestions are estimates. See [what has been tested](#what-has-been-teste
 
 **You need:** 64-bit Windows 10 or 11, your own installed copy of the game, free disk space for a second copy, and an AI coding agent that can run commands on your PC. The agent may need a paid plan; everything else used here is free.
 
-1. **Get the game.** Recommended: the DRM-free [World in Conflict: Complete Edition on GOG](https://www.gog.com/en/game/world_in_conflict_complete_edition), which includes the *Soviet Assault* expansion. Install it, start it once, then close it.
+1. **Get the game.** Recommended: the DRM-free [World in Conflict: Complete Edition on GOG](https://www.gog.com/en/game/world_in_conflict_complete_edition), which includes the *Soviet Assault* expansion. Install it. If you can, start it once and close it. If it crashes, skip that: the crash may be one of the problems this project fixes.
 2. **Download this project.** Click the green **Code** button above, then **Download ZIP**, and unpack it.
 3. **Open Claude Code in the unpacked folder** (see below).
 4. **Paste this:**
@@ -120,7 +132,7 @@ One run each, not a promise for other PCs. There were short dips: the slowest 1%
 
 ## Known limitations
 
-- Tested on one PC and one game version only. For Steam, disc and other versions the agent must check first, and may only be able to do part of the work.
+- Tested on one PC and one game version only. For Steam, disc and other versions the agent only looks and reports. It changes nothing unless it is first proven that the copy keeps its saves separate from the original.
 - Single player only. Do not log in to online services with the modernized copy.
 - The lighting only knows what is on screen, so it can change slightly at the edges of the picture.
 - Wires and thin branches look a little rougher than with the game's own 4x anti-aliasing.
