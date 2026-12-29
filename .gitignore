@@ -1,0 +1,32 @@
+# Game files and anything built from them: never commit
+*.exe
+*.disabled
+*.dll
+*.sdf
+*.sur
+*.dds
+*.addon32
+Game Options.txt*
+Player Profile.txt
+Savegames/
+
+# Other people's files
+addon/reshade-sdk/
+MartysMods*
+ReShade.fxh
+ReShadeUI.fxh
+
+# Build output, logs, private notes, large media
+*.obj
+*.lib
+*.def
+*.log
+*.raw
+*.mp4
+*.zip
+__pycache__/
+CLAUDE.md
+.claude/
+.env
+Thumbs.db
+desktop.ini
